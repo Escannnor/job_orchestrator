@@ -1,0 +1,30 @@
+# Job Orchestrator
+
+A reliability-focused job execution layer for Django/Postgres — built to explore
+what naive task queues (plain Celery) leave unsolved: idempotent submission,
+crash-safe job claiming, and a durable audit trail of every execution attempt.
+
+## Status: work in progress
+
+**Implemented:**
+- Schema: `Job` + `JobAttempt` (append-only execution history)
+- Idempotent job submission (`submit_job()`) — enforced at the database
+  level via a unique constraint, not application-level checking, so it
+  holds under concurrent writes
+- Verified: duplicate submissions with the same idempotency key return
+  the original job instead of creating a duplicate or crashing
+
+**Not yet implemented:**
+- Worker claim loop (`SELECT FOR UPDATE SKIP LOCKED` pattern, in progress)
+- Retry/backoff execution
+- Dead-letter queue
+- CLI / dashboard
+
+## Why Postgres as source of truth (not just Redis)
+
+Durability over raw speed — jobs need to survive a Redis restart. Redis
+would only be used for the live dispatch signal in the finished version.
+
+## Setup
+
+[migration steps, DB env vars — same as your compliance_tracker README pattern]
